@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figuras geométricas en realidad aumentada</title>
+<meta name="claude:search" content="Galería de cuerpos geométricos en 3D (cubo, prismas, pirámides, poliedros regulares, cilindro, cono y esfera) que se giran con el dedo y se pueden colocar sobre la mesa en realidad aumentada desde el móvil, sin instalar ninguna app. Muestra caras, aristas y vértices de cada figura y comprueba la fórmula de Euler. Incluye un código QR para que el alumnado abra cada figura escaneándolo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#121418,#eef0f4);--soft:light-dark(#f1f2f4,#1a1e26);--line:light-dark(#d9dbe0,#2c313b);--acc:#0a5cff;--fig:#0a5cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--fig);color:#fff;padding:20px max(16px,calc((100% - 1240px)/2)) 18px;transition:background .3s}
+header h1{font-size:clamp(28px,5vw,46px)}
+header p{margin:6px 0 0;max-width:62ch;opacity:.92}
+</style>
+<header>
+  <h1>Figuras en realidad aumentada</h1>
+  <p>Elige una figura, gírala con el dedo y pulsa <b>«Ver en tu mesa»</b> para colocarla en el aula con la cámara del móvil. No hace falta instalar nada.</p>
+</header>
+
+<style>
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px max(16px,calc((100% - 1240px)/2));border-bottom:1px solid var(--line);scroll-snap-type:x proximity}
+nav button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;scroll-snap-align:start;display:flex;align-items:center;gap:8px}
+nav button i{width:12px;height:12px;border-radius:3px;display:inline-block}
+nav button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+</style>
+<nav id="tabs" aria-label="Figuras"></nav>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--soft);border-radius:18px;overflow:hidden}
+model-viewer{width:100%;height:min(62vh,560px);--poster-color:transparent;background:radial-gradient(circle at 50% 40%,light-dark(#fff,#232936),transparent 70%)}
+.arbtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);min-height:52px;padding:0 24px;border:0;border-radius:26px;background:var(--fig);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 18px #0004;cursor:pointer;white-space:nowrap}
+.noar{position:absolute;left:12px;right:12px;bottom:12px;background:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;display:none}
+.stage.sinar .noar{display:block}
+.tools{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.tools button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+aside h2{font-size:clamp(28px,4vw,40px)}
+.desc{margin:8px 0 18px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nums div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.nums b{display:block;font-size:40px;line-height:1;font-weight:800}
+.nums span{font-size:14px}
+.nums .c b{color:var(--fig)} .nums .v b{color:#c98a00}
+.euler{margin:14px 0 0;padding:12px 14px;border-left:6px solid var(--fig);background:var(--soft);border-radius:0 12px 12px 0}
+.qr{margin-top:22px;display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);padding-top:18px}
+#qr{flex:none;background:#fff;padding:8px;border-radius:10px;line-height:0}
+#qr:empty{display:none}
+.qr p{margin:0;font-size:15px}
+</style>
+<main>
+  <div class="stage" id="stage">
+    <model-viewer id="mv" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="20deg"
+      shadow-intensity="1" exposure="1.05" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor"
+      camera-orbit="35deg 70deg auto" alt="Figura geométrica en 3D">
+      <button slot="ar-button" class="arbtn">Ver en tu mesa</button>
+    </model-viewer>
+    <div class="tools">
+      <button id="bTrans" aria-pressed="false">Transparente</button>
+      <button id="bGiro" aria-pressed="true">Girar</button>
+    </div>
+    <p class="noar">La realidad aumentada se abre desde un móvil (Android con Chrome o iPhone con Safari). Aquí puedes girar y ampliar la figura con el ratón o el dedo.</p>
+  </div>
+  <aside>
+    <h2 id="nombre"></h2>
+    <p class="desc" id="desc"></p>
+    <div class="nums" id="nums"></div>
+    <p class="euler" id="euler"></p>
+    <div class="qr">
+      <div id="qr"></div>
+      <p id="qrtxt"></p>
+    </div>
+  </aside>
+</main>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const F=[
+ {id:'cubo',n:'Cubo',col:'#0a5cff',C:6,A:12,V:8,d:'Poliedro regular de 6 caras cuadradas iguales. En cada vértice se juntan 3 caras. También se llama hexaedro.'},
+ {id:'prisma-triangular',n:'Prisma triangular',col:'#e6261f',C:5,A:9,V:6,d:'Dos bases triangulares iguales y paralelas unidas por 3 caras laterales rectangulares.'},
+ {id:'prisma-hexagonal',n:'Prisma hexagonal',col:'#00a05a',C:8,A:18,V:12,d:'Dos bases hexagonales iguales y paralelas unidas por 6 caras laterales rectangulares.'},
+ {id:'piramide-cuadrada',n:'Pirámide cuadrangular',col:'#ffb400',C:5,A:8,V:5,d:'Base cuadrada y 4 caras laterales triangulares que se unen en un vértice común: la cúspide.'},
+ {id:'piramide-hexagonal',n:'Pirámide hexagonal',col:'#8a3ffc',C:7,A:12,V:7,d:'Base hexagonal y 6 caras laterales triangulares que se unen en la cúspide.'},
+ {id:'tetraedro',n:'Tetraedro',col:'#e6261f',C:4,A:6,V:4,d:'Poliedro regular de 4 caras que son triángulos equiláteros. Es una pirámide triangular regular.'},
+ {id:'octaedro',n:'Octaedro',col:'#00a05a',C:8,A:12,V:6,d:'Poliedro regular de 8 caras triangulares equiláteras; parece dos pirámides cuadrangulares unidas por la base.'},
+ {id:'dodecaedro',n:'Dodecaedro',col:'#0a5cff',C:12,A:30,V:20,d:'Poliedro regular de 12 caras que son pentágonos regulares. En cada vértice se juntan 3 caras.'},
+ {id:'icosaedro',n:'Icosaedro',col:'#ffb400',C:20,A:30,V:12,d:'Poliedro regular de 20 caras triangulares equiláteras. En cada vértice se juntan 5 caras.'},
+ {id:'cilindro',n:'Cilindro',col:'#e6261f',r:1,d:'Cuerpo redondo con dos bases circulares iguales y paralelas y una superficie lateral curva. Se obtiene al girar un rectángulo sobre uno de sus lados.'},
+ {id:'cono',n:'Cono',col:'#0a5cff',r:1,d:'Cuerpo redondo con una base circular y una superficie lateral curva que termina en el vértice. Se obtiene al girar un triángulo rectángulo sobre un cateto.'},
+ {id:'esfera',n:'Esfera',col:'#00a05a',r:1,d:'Cuerpo redondo cuyos puntos están todos a la misma distancia del centro (el radio). Se obtiene al girar un semicírculo sobre su diámetro.'}
+];
+const ASSETS={'cubo':'/_blob/0a360d23ef922e93bec5fc1a2e164a47','prisma-triangular':'/_blob/db7fc46bef530aa758cc9999dc8cf8c1','prisma-hexagonal':'/_blob/30b80d594736693c021ed7b437ab16dc','piramide-cuadrada':'/_blob/340539210b40aea8abd01911ddf5eec1','piramide-hexagonal':'/_blob/1eae138f2157b67e70c797389161fe2e','tetraedro':'/_blob/eae8368e14cb95f453ecf521880ba150','octaedro':'/_blob/74d600033306201bbcaf475ebb0143ad','dodecaedro':'/_blob/aed6c051df8c126c01a0d392c300d21f','icosaedro':'/_blob/64a915489e6d5ae45983a08e612dca76','cilindro':'/_blob/b8f572f321afbd7e7c4665adbcac56ca','cono':'/_blob/b2332eaa85f1c5d6dc70522dc9ccc2c3','esfera':'/_blob/d1e0fee069d8f7ec5dbcaf2abc535f14'};
+const $=i=>document.getElementById(i),mv=$('mv');
+const embebida=(()=>{try{return window.top!==window}catch(e){return true}})()||/claude/.test(location.hostname);
+let trans=false;
+
+$('tabs').innerHTML=F.map(f=>`<button data-id="${f.id}" aria-pressed="false"><i style="background:${f.col}"></i>${f.n}</button>`).join('');
+
+function show(id){
+  const f=F.find(x=>x.id===id)||F[0];
+  document.documentElement.style.setProperty('--fig',f.col);
+  mv.src=(embebida&&ASSETS[f.id])||('models/'+f.id+'.glb');
+  mv.alt=f.n+' en 3D';
+  for(const b of $('tabs').children){const on=b.dataset.id===f.id;b.setAttribute('aria-pressed',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+  $('nombre').textContent=f.n;$('desc').textContent=f.d;
+  if(f.r){
+    $('nums').innerHTML=`<div class="c"><b>${f.id==='esfera'?1:f.id==='cono'?2:3}</b><span>superficies</span></div><div><b>${f.id==='esfera'?0:f.id==='cono'?1:2}</b><span>bordes</span></div><div class="v"><b>${f.id==='cono'?1:0}</b><span>vértices</span></div>`;
+    $('euler').textContent='Es un cuerpo redondo: tiene superficies curvas, así que no es un poliedro y la fórmula de Euler no se aplica.';
+  }else{
+    $('nums').innerHTML=`<div class="c"><b>${f.C}</b><span>caras</span></div><div><b>${f.A}</b><span>aristas</span></div><div class="v"><b>${f.V}</b><span>vértices</span></div>`;
+    $('euler').textContent=`Fórmula de Euler: caras + vértices − aristas = ${f.C} + ${f.V} − ${f.A} = ${f.C+f.V-f.A}`;
+  }
+  if(location.hash.slice(1)!==f.id)history.replaceState(null,'','#'+f.id);
+  qr(f);
+}
+
+function qr(f){
+  const box=$('qr');box.innerHTML='';
+  if(embebida||!window.QRCode){
+    $('qrtxt').textContent='Cuando publiques esta página en tu web, aquí aparecerá un código QR de cada figura para que tus alumnos lo escaneen con el móvil.';
+    return;
+  }
+  new QRCode(box,{text:location.href.split('#')[0]+'#'+f.id,width:132,height:132,correctLevel:QRCode.CorrectLevel.M});
+  $('qrtxt').innerHTML='';
+  const p=document.createElement('span');p.textContent='Escanea con el móvil para abrir el '+f.n.toLowerCase()+' y pulsa «Ver en tu mesa».';
+  $('qrtxt').append(p);
+}
+
+function aplicarTrans(){
+  const ms=mv.model?.materials||[];
+  for(const m of ms){
+    const c=m.pbrMetallicRoughness.baseColorFactor;
+    if(m.getAlphaMode&&m.getAlphaMode()==='BLEND'||m.__cara){m.__cara=1;m.setAlphaMode('BLEND');m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],trans?.3:.9])}
+  }
+}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id)});
+$('bTrans').addEventListener('click',()=>{trans=!trans;$('bTrans').setAttribute('aria-pressed',trans);aplicarTrans()});
+$('bGiro').addEventListener('click',()=>{const on=!mv.autoRotate;mv.autoRotate=on;$('bGiro').setAttribute('aria-pressed',on)});
+mv.addEventListener('load',aplicarTrans);
+mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed')$('stage').classList.add('sinar')});
+customElements.whenDefined('model-viewer').then(()=>setTimeout(()=>{if(!mv.canActivateAR)$('stage').classList.add('sinar')},1200));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
